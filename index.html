@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Karmi Studio — Аниме</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+JP:wght@300;400;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --bg2: #10101a;
+    --bg3: #16161f;
+    --card: #1a1a26;
+    --accent: #e63946;
+    --accent2: #ff6b6b;
+    --gold: #ffd166;
+    --text: #f0f0f5;
+    --muted: #7a7a9a;
+    --border: rgba(255,255,255,0.07);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  body::before {
+    content:'';
+    position:fixed; inset:0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events:none; z-index:0; opacity:0.4;
+  }
+
+  /* ── PAGES ── */
+  .page { display:none; }
+  .page.active { display:block; }
+
+  /* ══════════════════════════════════
+     HOME PAGE
+  ══════════════════════════════════ */
+
+  /* NAV */
+  .top-nav {
+    position:fixed; top:0; left:0; right:0; z-index:100;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:0 16px; height:50px;
+    background:linear-gradient(to bottom, rgba(10,10,15,0.97), transparent);
+    backdrop-filter:blur(6px);
+  }
+  .logo {
+    font-family:'Bebas Neue',sans-serif; font-size:24px; letter-spacing:3px;
+    background:linear-gradient(135deg,var(--accent),var(--gold));
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+  }
+  .nav-right { display:flex; align-items:center; gap:10px; }
+  .nav-icon {
+    width:32px; height:32px; background:var(--card); border:1px solid var(--border);
+    border-radius:50%; display:flex; align-items:center; justify-content:center;
+    cursor:pointer; font-size:14px; transition:background 0.2s;
+  }
+  .nav-icon:hover { background:var(--accent); }
+
+  /* HERO */
+  .hero {
+    position:relative; height:75vh; min-height:420px;
+    display:flex; flex-direction:column; justify-content:flex-end;
+    padding:0 16px 32px; overflow:hidden;
+  }
+  .hero-bg {
+    position:absolute; inset:0;
+    background:
+      radial-gradient(ellipse at 60% 30%, rgba(230,57,70,0.18) 0%, transparent 60%),
+      radial-gradient(ellipse at 20% 80%, rgba(255,209,102,0.08) 0%, transparent 50%),
+      linear-gradient(180deg, transparent 30%, rgba(10,10,15,0.7) 70%, var(--bg) 100%);
+    z-index:1;
+    pointer-events:none;
+  }
+  .hero-art {
+    position:absolute; right:-10px; top:40px;
+    width:180px; height:280px; z-index:0; opacity:0.12;
+    background:radial-gradient(ellipse,var(--accent) 0%,transparent 70%);
+    border-radius:50%; filter:blur(40px);
+    pointer-events:none;
+  }
+  .hero-badge {
+    position:relative; z-index:2;
+    display:inline-flex; align-items:center; gap:6px;
+    background:rgba(230,57,70,0.15); border:1px solid rgba(230,57,70,0.4);
+    border-radius:20px; padding:3px 10px; font-size:10px; font-weight:600;
+    letter-spacing:1.5px; text-transform:uppercase; color:var(--accent2);
+    margin-bottom:10px; width:fit-content;
+    animation:pulse-border 2s ease-in-out infinite;
+  }
+  @keyframes pulse-border {
+    0%,100% { border-color:rgba(230,57,70,0.4); }
+    50%      { border-color:rgba(230,57,70,0.9); }
+  }
+  .hero-dot {
+    width:5px; height:5px; background:var(--accent); border-radius:50%;
+    animation:blink 1.2s ease-in-out infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+  .hero h1 {
+    position:relative; z-index:2;
+    font-family:'Bebas Neue',sans-serif;
+    font-size:clamp(36px,10vw,60px);
+    line-height:0.95; letter-spacing:2px; margin-bottom:7px;
+  }
+  .hero h1 span {
+    display:block;
+    background:linear-gradient(135deg,#fff 0%,var(--accent2) 100%);
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+  }
+  .hero h1 .jp {
+    font-family:'Noto Sans JP',sans-serif; font-size:0.38em; font-weight:300;
+    letter-spacing:6px; color:var(--muted);
+    -webkit-text-fill-color:var(--muted); background:none;
+    -webkit-background-clip:unset; background-clip:unset;
+    display:block; margin-bottom:4px;
+  }
+  .hero-desc {
+    position:relative; z-index:2; color:var(--muted); font-size:12px;
+    line-height:1.6; margin-bottom:16px; max-width:300px;
+  }
+  .hero-actions { position:relative; z-index:10; display:flex; gap:10px; flex-wrap:wrap; }
+  .btn-primary {
+    display:flex; align-items:center; gap:7px;
+    background:var(--accent); color:white; border:none; border-radius:8px;
+    padding:10px 18px; font-size:13px; font-weight:600;
+    cursor:pointer; transition:all 0.2s; text-decoration:none;
+  }
+  .btn-primary:hover { background:var(--accent2); transform:translateY(-1px); box-shadow:0 8px 24px rgba(230,57,70,0.4); }
+  .btn-secondary {
+    display:flex; align-items:center; gap:7px;
+    background:rgba(255,255,255,0.08); color:white; border:1px solid var(--border);
+    border-radius:8px; padding:10px 18px; font-size:13px; font-weight:600;
+    cursor:pointer; transition:all 0.2s; backdrop-filter:blur(4px); text-decoration:none;
+  }
+  .btn-secondary:hover { background:rgba(255,255,255,0.14); }
+
+  /* SECTION */
+  section { padding:0 16px 32px; position:relative; z-index:1; }
+  .section-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+  .section-title {
+    font-family:'Bebas Neue',sans-serif; font-size:20px; letter-spacing:2px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .section-title::before {
+    content:''; display:block; width:3px; height:18px;
+    background:var(--accent); border-radius:2px;
+  }
+  .see-all { font-size:11px; color:var(--accent2); text-decoration:none; letter-spacing:0.5px; }
+
+  /* FEATURED CARD */
+  .featured-card {
+    position:relative; border-radius:12px; overflow:hidden;
+    background:var(--card); border:1px solid var(--border);
+    margin-bottom:32px; cursor:pointer; transition:transform 0.3s;
+  }
+  .featured-card:hover { transform:scale(1.01); }
+  .featured-thumb {
+    width:100%; aspect-ratio:16/9;
+    background:linear-gradient(135deg,#1a0a0f 0%,#2d0a1a 40%,#1a1428 100%);
+    display:flex; align-items:center; justify-content:center;
+    font-size:50px; position:relative; overflow:hidden;
+  }
+  .featured-thumb::after {
+    content:''; position:absolute; inset:0;
+    background:linear-gradient(to top,var(--card) 0%,transparent 50%);
+  }
+  .magic-muscles-art {
+    position:absolute; inset:0;
+    background:
+      radial-gradient(circle at 30% 50%,rgba(230,57,70,0.3) 0%,transparent 40%),
+      radial-gradient(circle at 70% 40%,rgba(255,209,102,0.2) 0%,transparent 35%),
+      radial-gradient(circle at 50% 80%,rgba(100,50,200,0.2) 0%,transparent 40%);
+    pointer-events:none;
+  }
+  .featured-play {
+    position:absolute; z-index:2; width:50px; height:50px;
+    background:rgba(230,57,70,0.9); border-radius:50%;
+    display:flex; align-items:center; justify-content:center; font-size:20px;
+    backdrop-filter:blur(4px); box-shadow:0 0 40px rgba(230,57,70,0.5);
+    transition:transform 0.2s;
+  }
+  .featured-card:hover .featured-play { transform:scale(1.1); }
+  .featured-info { padding:14px; }
+  .featured-tag {
+    display:inline-block; background:rgba(230,57,70,0.2); color:var(--accent2);
+    font-size:10px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase;
+    padding:2px 7px; border-radius:4px; margin-bottom:6px;
+  }
+  .featured-title { font-family:'Bebas Neue',sans-serif; font-size:21px; letter-spacing:1.5px; margin-bottom:4px; }
+  .featured-meta { display:flex; align-items:center; gap:10px; font-size:11px; color:var(--muted); margin-bottom:9px; }
+  .featured-meta .rating { display:flex; align-items:center; gap:4px; color:var(--gold); font-weight:600; }
+  .episode-list { display:flex; gap:7px; overflow-x:auto; padding-bottom:4px; scrollbar-width:none; }
+  .episode-list::-webkit-scrollbar { display:none; }
+  .ep-chip {
+    flex-shrink:0; background:var(--bg3); border:1px solid var(--border);
+    border-radius:6px; padding:5px 10px; font-size:11px; cursor:pointer;
+    transition:all 0.2s; white-space:nowrap;
+  }
+  .ep-chip:hover,.ep-chip.active { background:var(--accent); border-color:var(--accent); }
+
+  /* SCROLL CARDS */
+  .scroll-row { display:flex; gap:10px; overflow-x:auto; padding-bottom:4px; scrollbar-width:none; }
+  .scroll-row::-webkit-scrollbar { display:none; }
+  .anime-card { flex-shrink:0; width:115px; cursor:pointer; transition:transform 0.2s; }
+  .anime-card:hover { transform:translateY(-4px); }
+  .anime-thumb {
+    width:115px; height:160px; border-radius:9px; overflow:hidden; position:relative;
+    background:var(--card); border:1px solid var(--border); margin-bottom:7px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .anime-thumb-inner { width:100%; height:100%; display:flex; align-items:center; justify-content:center; font-size:32px; }
+  .mm-thumb { background:linear-gradient(135deg,#1a0812 0%,#2a0d1f 50%,#140a28 100%); }
+  .anime-thumb .overlay {
+    position:absolute; inset:0;
+    background:linear-gradient(to top,rgba(0,0,0,0.7) 0%,transparent 50%);
+    opacity:0; transition:opacity 0.2s;
+    display:flex; align-items:flex-end; justify-content:center; padding-bottom:10px;
+  }
+  .anime-card:hover .overlay { opacity:1; }
+  .overlay-play { width:32px; height:32px; background:var(--accent); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:12px; }
+  .fav-btn {
+    position:absolute; top:6px; right:6px; width:26px; height:26px;
+    background:rgba(0,0,0,0.5); border-radius:50%;
+    display:flex; align-items:center; justify-content:center; font-size:12px;
+    cursor:pointer; border:none; backdrop-filter:blur(4px); transition:all 0.2s;
+  }
+  .fav-btn.active,.fav-btn:hover { background:rgba(230,57,70,0.8); }
+  .anime-name { font-size:11px; font-weight:600; line-height:1.3; margin-bottom:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .anime-info { display:flex; align-items:center; justify-content:space-between; font-size:10px; color:var(--muted); }
+  .star-rating { display:flex; align-items:center; gap:2px; color:var(--gold); font-size:10px; }
+
+  /* STUDIO BANNER */
+  .studio-banner {
+    margin:0 16px 32px; border-radius:12px; padding:16px;
+    background:linear-gradient(135deg,rgba(230,57,70,0.15) 0%,rgba(255,209,102,0.08) 100%);
+    border:1px solid rgba(230,57,70,0.25);
+    display:flex; align-items:center; gap:14px; position:relative; overflow:hidden;
+  }
+  .studio-banner::before {
+    content:'KARMI'; position:absolute; right:-10px; top:50%; transform:translateY(-50%);
+    font-family:'Bebas Neue',sans-serif; font-size:70px; color:rgba(255,255,255,0.03);
+    letter-spacing:4px; pointer-events:none;
+  }
+  .studio-logo-circle {
+    width:46px; height:46px; border-radius:50%;
+    background:linear-gradient(135deg,var(--accent),var(--gold));
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Bebas Neue',sans-serif; font-size:18px; color:white; flex-shrink:0;
+    box-shadow:0 0 20px rgba(230,57,70,0.4);
+  }
+  .studio-text h3 { font-family:'Bebas Neue',sans-serif; font-size:16px; letter-spacing:2px; margin-bottom:2px; }
+  .studio-text p { font-size:11px; color:var(--muted); line-height:1.4; }
+
+  /* SEARCH */
+  .search-container { padding:0 16px 16px; position:relative; z-index:1; }
+  .search-bar {
+    width:100%; background:var(--card); border:1px solid var(--border);
+    border-radius:10px; padding:10px 14px 10px 40px;
+    color:var(--text); font-size:13px; font-family:'Inter',sans-serif;
+    outline:none; transition:border-color 0.2s;
+  }
+  .search-bar::placeholder { color:var(--muted); }
+  .search-bar:focus { border-color:rgba(230,57,70,0.5); }
+  .search-icon { position:absolute; left:30px; top:50%; transform:translateY(-50%); color:var(--muted); font-size:14px; pointer-events:none; }
+
+  /* CATEGORIES */
+  .categories { display:flex; gap:7px; overflow-x:auto; padding:0 16px 16px; scrollbar-width:none; position:relative; z-index:1; }
+  .categories::-webkit-scrollbar { display:none; }
+  .cat-chip {
+    flex-shrink:0; background:var(--card); border:1px solid var(--border);
+    border-radius:20px; padding:6px 14px; font-size:11px; font-weight:500;
+    cursor:pointer; transition:all 0.2s; white-space:nowrap;
+  }
+  .cat-chip:hover { border-color:var(--accent); color:var(--accent2); }
+  .cat-chip.active { background:var(--accent); border-color:var(--accent); color:white; }
+
+  /* BOTTOM NAV */
+  .bottom-nav {
+    position:fixed; bottom:0; left:0; right:0; z-index:100; height:60px;
+    background:rgba(10,10,15,0.95); backdrop-filter:blur(12px);
+    border-top:1px solid var(--border);
+    display:flex; align-items:center; justify-content:space-around; padding:0 8px;
+  }
+  .nav-item {
+    display:flex; flex-direction:column; align-items:center; gap:2px;
+    cursor:pointer; padding:5px 14px; border-radius:10px;
+    transition:all 0.2s; text-decoration:none; color:var(--muted); background:none; border:none;
+  }
+  .nav-item.active { color:var(--accent2); }
+  .nav-item:hover { color:var(--text); }
+  .nav-item-icon { font-size:18px; }
+  .nav-item-label { font-size:9px; font-weight:500; letter-spacing:0.5px; }
+  .nav-center {
+    width:48px; height:48px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-size:20px; box-shadow:0 0 20px rgba(230,57,70,0.5);
+    cursor:pointer; margin-top:-12px; transition:transform 0.2s;
+    text-decoration:none; border:none; color:white;
+  }
+  .nav-center:hover { transform:scale(1.08); }
+
+  .bottom-spacer { height:72px; }
+
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(16px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+  #page-home.active .hero       { animation:fadeUp 0.5s ease forwards; }
+  #page-home.active .featured-card { animation:fadeUp 0.5s 0.08s ease both; }
+  #page-home.active .search-container { animation:fadeUp 0.4s 0.12s ease both; }
+  #page-home.active .categories { animation:fadeUp 0.4s 0.16s ease both; }
+  #page-home.active section     { animation:fadeUp 0.4s 0.2s ease both; }
+  #page-home.active .studio-banner { animation:fadeUp 0.4s 0.24s ease both; }
+
+  /* ══════════════════════════════════
+     PLAYER PAGE
+  ══════════════════════════════════ */
+  #page-player { background:var(--bg); }
+
+  .player-topbar {
+    position:sticky; top:0; z-index:50;
+    display:flex; align-items:center; gap:12px;
+    padding:10px 14px;
+    background:rgba(10,10,15,0.97); backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--border);
+  }
+  .back-btn {
+    width:34px; height:34px; background:var(--card); border:1px solid var(--border);
+    border-radius:50%; display:flex; align-items:center; justify-content:center;
+    cursor:pointer; font-size:16px; flex-shrink:0; transition:background 0.2s;
+  }
+  .back-btn:hover { background:var(--accent); }
+  .player-topbar-info { flex:1; min-width:0; }
+  .player-topbar-title { font-family:'Bebas Neue',sans-serif; font-size:17px; letter-spacing:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .player-topbar-ep   { font-size:11px; color:var(--muted); }
+
+  /* VIDEO AREA */
+  .video-wrapper {
+    position:relative; width:100%; background:#000;
+    aspect-ratio:16/9; overflow:hidden;
+  }
+  .video-bg {
+    position:absolute; inset:0;
+    background:
+      radial-gradient(circle at 30% 50%, rgba(230,57,70,0.25) 0%, transparent 50%),
+      radial-gradient(circle at 70% 40%, rgba(255,209,102,0.12) 0%, transparent 40%),
+      linear-gradient(135deg,#0d0006 0%,#1a0812 50%,#0a0616 100%);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .video-placeholder-icon { font-size:52px; opacity:0.4; }
+
+  /* Если вставлен реальный <video> */
+  .video-wrapper video {
+    position:absolute; inset:0; width:100%; height:100%; object-fit:contain;
+  }
+
+  /* CUSTOM CONTROLS */
+  .video-controls {
+    position:absolute; bottom:0; left:0; right:0; z-index:10;
+    padding:8px 12px 10px;
+    background:linear-gradient(to top, rgba(0,0,0,0.85) 0%, transparent 100%);
+  }
+  .progress-bar {
+    width:100%; height:3px; background:rgba(255,255,255,0.2);
+    border-radius:2px; margin-bottom:8px; cursor:pointer; position:relative;
+  }
+  .progress-fill {
+    height:100%; background:var(--accent); border-radius:2px;
+    width:0%; transition:width 0.1s linear; position:relative;
+  }
+  .progress-fill::after {
+    content:''; position:absolute; right:-5px; top:-4px;
+    width:11px; height:11px; background:white; border-radius:50%;
+    box-shadow:0 0 6px rgba(230,57,70,0.8);
+  }
+  .controls-row { display:flex; align-items:center; gap:10px; }
+  .ctrl-btn {
+    background:none; border:none; color:white; cursor:pointer;
+    font-size:18px; padding:2px; transition:transform 0.15s;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .ctrl-btn:hover { transform:scale(1.15); }
+  .ctrl-btn.play-pause { font-size:22px; }
+  .time-display { font-size:11px; color:rgba(255,255,255,0.7); letter-spacing:0.3px; flex:1; text-align:center; }
+  .volume-btn { font-size:16px; }
+
+  /* OVERLAY play button (centre) */
+  .play-overlay {
+    position:absolute; inset:0; z-index:5;
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer;
+  }
+  .play-overlay-btn {
+    width:60px; height:60px; background:rgba(230,57,70,0.85);
+    border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-size:24px; box-shadow:0 0 40px rgba(230,57,70,0.5);
+    transition:transform 0.2s, opacity 0.2s;
+  }
+  .play-overlay-btn:hover { transform:scale(1.1); }
+  .play-overlay.hidden { opacity:0; pointer-events:none; }
+
+  /* EPISODE TABS */
+  .player-section { padding:14px 14px 0; position:relative; z-index:1; }
+  .player-section-title {
+    font-family:'Bebas Neue',sans-serif; font-size:18px; letter-spacing:1.5px;
+    margin-bottom:10px; display:flex; align-items:center; gap:8px;
+  }
+  .player-section-title::before {
+    content:''; display:block; width:3px; height:16px;
+    background:var(--accent); border-radius:2px;
+  }
+
+  /* EPISODE GRID */
+  .ep-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+  .ep-card {
+    background:var(--card); border:1px solid var(--border);
+    border-radius:8px; padding:10px 6px;
+    text-align:center; cursor:pointer; transition:all 0.2s;
+    position:relative;
+  }
+  .ep-card:hover { border-color:var(--accent); }
+  .ep-card.active { background:var(--accent); border-color:var(--accent); }
+  .ep-card.locked {
+    opacity:0.45; cursor:not-allowed;
+  }
+  .ep-card.locked::after {
+    content:'🔒'; position:absolute; top:4px; right:4px; font-size:9px;
+  }
+  .ep-num { font-family:'Bebas Neue',sans-serif; font-size:18px; letter-spacing:1px; line-height:1; }
+  .ep-label { font-size:9px; color:var(--muted); margin-top:2px; }
+  .ep-card.active .ep-label { color:rgba(255,255,255,0.75); }
+
+  /* INFO BLOCK */
+  .anime-info-block {
+    margin:14px 14px 0; padding:14px;
+    background:var(--card); border:1px solid var(--border); border-radius:12px;
+  }
+  .info-title { font-family:'Bebas Neue',sans-serif; font-size:22px; letter-spacing:1.5px; margin-bottom:4px; }
+  .info-meta { display:flex; flex-wrap:wrap; gap:8px; font-size:11px; color:var(--muted); margin-bottom:10px; }
+  .info-meta .badge {
+    background:var(--bg3); border:1px solid var(--border);
+    border-radius:20px; padding:3px 9px; font-size:10px;
+  }
+  .info-meta .badge.red { background:rgba(230,57,70,0.15); color:var(--accent2); border-color:rgba(230,57,70,0.3); }
+  .info-desc { font-size:12px; color:var(--muted); line-height:1.65; }
+
+  /* NEXT EP BUTTON */
+  .next-ep-btn {
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    margin:14px 14px 0; padding:13px;
+    background:var(--accent); border:none; border-radius:10px;
+    color:white; font-size:14px; font-weight:600; cursor:pointer;
+    transition:all 0.2s; width:calc(100% - 28px);
+  }
+  .next-ep-btn:hover { background:var(--accent2); box-shadow:0 6px 20px rgba(230,57,70,0.4); }
+  .next-ep-btn:disabled { opacity:0.35; cursor:not-allowed; background:var(--card); }
+
+  /* ADMIN BADGE on locked ep */
+  .admin-hint {
+    margin:10px 14px 0; padding:10px 14px;
+    background:rgba(255,209,102,0.08); border:1px solid rgba(255,209,102,0.2);
+    border-radius:8px; font-size:11px; color:rgba(255,209,102,0.8); line-height:1.5;
+    display:flex; gap:8px; align-items:flex-start;
+  }
+  .admin-hint span { font-size:16px; flex-shrink:0; }
+
+  #page-player.active { animation:fadeUp 0.3s ease both; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════ HOME PAGE ═══════════ -->
+<div id="page-home" class="page active">
+
+  <nav class="top-nav">
+    <div class="logo">KARMI</div>
+    <div class="nav-right">
+      <div class="nav-icon">🔔</div>
+      <div class="nav-icon">👤</div>
+    </div>
+  </nav>
+
+  <div class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-art"></div>
+    <div class="hero-badge"><div class="hero-dot"></div>Новый эпизод</div>
+    <h1>
+      <span class="jp">魔法と筋肉</span>
+      <span>МАГИЯ И</span>
+      <span>МУСКУЛЫ</span>
+    </h1>
+    <p class="hero-desc">Дублировано студией Karmi — смотрите новые серии прямо здесь.</p>
+    <div class="hero-actions">
+      <button class="btn-primary" onclick="openPlayer(1)">▶ Смотреть</button>
+      <button class="btn-secondary" id="heroFavBtn" onclick="toggleHeroFav()">🤍 В избранное</button>
+    </div>
+  </div>
+
+  <div class="search-container">
+    <span class="search-icon">🔍</span>
+    <input class="search-bar" type="text" placeholder="Поиск аниме...">
+  </div>
+
+  <div class="categories">
+    <div class="cat-chip active">Все</div>
+    <div class="cat-chip">Новинки</div>
+    <div class="cat-chip">Продолжаются</div>
+    <div class="cat-chip">Завершены</div>
+    <div class="cat-chip">Боевик</div>
+    <div class="cat-chip">Фэнтези</div>
+    <div class="cat-chip">Комедия</div>
+  </div>
+
+  <section>
+    <div class="section-header">
+      <div class="section-title">Сейчас смотрят</div>
+    </div>
+    <div class="featured-card" onclick="openPlayer(1)">
+      <div class="featured-thumb">
+        <div class="magic-muscles-art"></div>
+        <div class="featured-play">▶</div>
+      </div>
+      <div class="featured-info">
+        <div class="featured-tag">🎙 Озвучка Karmi</div>
+        <div class="featured-title">Магия и Мускулы</div>
+        <div class="featured-meta">
+          <span class="rating">⭐ 8.7</span>
+          <span>2024</span>
+          <span>6 серий</span>
+          <span>Фэнтези · Боевик</span>
+        </div>
+        <div class="episode-list">
+          <div class="ep-chip active">Эп. 1</div>
+          <div class="ep-chip">Эп. 2</div>
+          <div class="ep-chip">Эп. 3</div>
+          <div class="ep-chip">Эп. 4</div>
+          <div class="ep-chip">Эп. 5 🔒</div>
+          <div class="ep-chip">Эп. 6 🔒</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="studio-banner">
+    <div class="studio-logo-circle">K</div>
+    <div class="studio-text">
+      <h3>Студия Karmi</h3>
+      <p>Мы озвучиваем аниме с душой. Следите за новыми релизами!</p>
+    </div>
+  </div>
+
+  <section>
+    <div class="section-header">
+      <div class="section-title">Каталог</div>
+      <a class="see-all" href="#">Все →</a>
+    </div>
+    <div class="scroll-row">
+      <div class="anime-card" onclick="openPlayer(1)">
+        <div class="anime-thumb mm-thumb">
+          <div class="anime-thumb-inner">💪✨</div>
+          <div class="overlay"><div class="overlay-play">▶</div></div>
+          <button class="fav-btn active" onclick="event.stopPropagation();toggleFav(this)">❤️</button>
+        </div>
+        <div class="anime-name">Магия и Мускулы</div>
+        <div class="anime-info"><span>6 эп.</span><span class="star-rating">⭐ 8.7</span></div>
+      </div>
+      <div class="anime-card">
+        <div class="anime-thumb" style="background:linear-gradient(135deg,#0a1a2a,#102040);">
+          <div class="anime-thumb-inner">🌊⚔️</div>
+          <div class="overlay"><div class="overlay-play">▶</div></div>
+          <button class="fav-btn" onclick="event.stopPropagation();toggleFav(this)">🤍</button>
+        </div>
+        <div class="anime-name">Скоро...</div>
+        <div class="anime-info"><span>—</span><span class="star-rating" style="color:var(--muted)">Ожидается</span></div>
+      </div>
+      <div class="anime-card">
+        <div class="anime-thumb" style="background:linear-gradient(135deg,#0a1a10,#102820);">
+          <div class="anime-thumb-inner">🗡️🌿</div>
+          <div class="overlay"><div class="overlay-play">▶</div></div>
+          <button class="fav-btn" onclick="event.stopPropagation();toggleFav(this)">🤍</button>
+        </div>
+        <div class="anime-name">Скоро...</div>
+        <div class="anime-info"><span>—</span><span class="star-rating" style="color:var(--muted)">Ожидается</span></div>
+      </div>
+      <div class="anime-card">
+        <div class="anime-thumb" style="background:linear-gradient(135deg,#1a1408,#282010);">
+          <div class="anime-thumb-inner">🔥👊</div>
+          <div class="overlay"><div class="overlay-play">▶</div></div>
+          <button class="fav-btn" onclick="event.stopPropagation();toggleFav(this)">🤍</button>
+        </div>
+        <div class="anime-name">Скоро...</div>
+        <div class="anime-info"><span>—</span><span class="star-rating" style="color:var(--muted)">Ожидается</span></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="bottom-spacer"></div>
+
+  <nav class="bottom-nav">
+    <button class="nav-item active" onclick="goHome()">
+      <span class="nav-item-icon">🏠</span><span class="nav-item-label">Главная</span>
+    </button>
+    <button class="nav-item">
+      <span class="nav-item-icon">🔍</span><span class="nav-item-label">Поиск</span>
+    </button>
+    <button class="nav-center" onclick="openPlayer(1)">▶</button>
+    <button class="nav-item">
+      <span class="nav-item-icon">❤️</span><span class="nav-item-label">Избранное</span>
+    </button>
+    <button class="nav-item">
+      <span class="nav-item-icon">👤</span><span class="nav-item-label">Профиль</span>
+    </button>
+  </nav>
+</div><!-- /page-home -->
+
+
+<!-- ═══════════ PLAYER PAGE ═══════════ -->
+<div id="page-player" class="page">
+
+  <!-- TOP BAR -->
+  <div class="player-topbar">
+    <button class="back-btn" onclick="goHome()">←</button>
+    <div class="player-topbar-info">
+      <div class="player-topbar-title">Магия и Мускулы</div>
+      <div class="player-topbar-ep" id="topbarEp">Эпизод 1</div>
+    </div>
+    <button class="nav-icon" onclick="event.stopPropagation();toggleFav(this)" id="playerFavBtn">🤍</button>
+  </div>
+
+  <!-- VIDEO -->
+  <div class="video-wrapper" id="videoWrapper">
+    <div class="video-bg" id="videoBg">
+      <div class="video-placeholder-icon" id="videoIcon">💪✨</div>
+    </div>
+    <iframe
+      id="driveFrame"
+      style="position:absolute;inset:0;width:100%;height:100%;border:none;display:none;"
+      allowfullscreen
+      allow="autoplay">
+    </iframe>
+    <div style="position:absolute;bottom:8px;left:0;right:0;z-index:20;display:flex;justify-content:space-between;padding:0 10px;pointer-events:none;">
+      <button class="ctrl-btn" style="pointer-events:all;background:rgba(0,0,0,0.6);border-radius:20px;padding:6px 14px;font-size:13px;backdrop-filter:blur(4px);" onclick="prevEp()">⏮ Пред.</button>
+      <button class="ctrl-btn" style="pointer-events:all;background:rgba(0,0,0,0.6);border-radius:20px;padding:6px 14px;font-size:13px;backdrop-filter:blur(4px);" onclick="nextEpBtn()">След. ⏭</button>
+    </div>
+  </div>
+
+  <!-- NEXT EP -->
+  <button class="next-ep-btn" id="nextEpBtnEl" onclick="nextEpBtn()">
+    ▶ Следующий эпизод
+  </button>
+
+  <!-- EPISODES -->
+  <div class="player-section">
+    <div class="player-section-title">Эпизоды</div>
+    <div class="ep-grid" id="epGrid">
+      <!-- JS renders these -->
+    </div>
+  </div>
+
+  <!-- ADMIN HINT -->
+  <div class="admin-hint">
+    <span>🔒</span>
+    <div>Эпизоды с замком ещё не загружены. Вы как администратор студии Karmi можете добавить видеофайлы и открыть серии — читайте инструкцию ниже.</div>
+  </div>
+
+  <!-- INFO -->
+  <div class="anime-info-block">
+    <div class="info-title">Магия и Мускулы</div>
+    <div class="info-meta">
+      <span class="badge red">🎙 Озвучка Karmi</span>
+      <span class="badge">2024</span>
+      <span class="badge">Фэнтези</span>
+      <span class="badge">Боевик</span>
+      <span style="color:var(--gold)">⭐ 8.7</span>
+    </div>
+    <div class="info-desc">
+      Главный герой — волшебник с телом атлета. Когда магия заканчивается, в ход идут кулаки.
+      Студия Karmi представляет русскую озвучку этого захватывающего сёнен-аниме.
+    </div>
+  </div>
+
+  <div class="bottom-spacer"></div>
+
+  <nav class="bottom-nav">
+    <button class="nav-item" onclick="goHome()">
+      <span class="nav-item-icon">🏠</span><span class="nav-item-label">Главная</span>
+    </button>
+    <button class="nav-item">
+      <span class="nav-item-icon">🔍</span><span class="nav-item-label">Поиск</span>
+    </button>
+    <button class="nav-center" onclick="togglePlay()">▶</button>
+    <button class="nav-item">
+      <span class="nav-item-icon">❤️</span><span class="nav-item-label">Избранное</span>
+    </button>
+    <button class="nav-item">
+      <span class="nav-item-icon">👤</span><span class="nav-item-label">Профиль</span>
+    </button>
+  </nav>
+</div><!-- /page-player -->
+
+
+<script>
+/* ── DATA ──────────────────────────────────────────
+   Чтобы открыть серию: поменяйте locked:true на locked:false
+   Чтобы добавить видео: поставьте src:'имяфайла.mp4'
+   Чтобы добавить серию: скопируйте объект и добавьте в массив
+───────────────────────────────────────────────────*/
+const EPISODES = [
+  { num:1, title:'Эпизод 1',  locked:false, src:'https://streamtape.com/e/PbVxoGyvr9HWd9' },
+  { num:2, title:'Эпизод 2',  locked:true,  src:'' },
+  { num:3, title:'Эпизод 3',  locked:true,  src:'' },
+  { num:4, title:'Эпизод 4',  locked:true,  src:'' },
+  { num:5, title:'Эпизод 5',  locked:true,  src:'' },
+  { num:6, title:'Эпизод 6',  locked:true,  src:'' },
+];
+
+let currentEp = 1;
+let isPlaying = false;
+let isMuted   = false;
+let progress  = 0;
+let simTimer  = null;
+let favActive = false;
+
+/* ── NAVIGATION ── */
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+function goHome()          { stopSim(); showPage('page-home'); }
+function openPlayer(epNum) { loadEpisode(epNum); showPage('page-player'); }
+
+/* ── EPISODE LOGIC ── */
+function buildEpGrid() {
+  const grid = document.getElementById('epGrid');
+  grid.innerHTML = '';
+  EPISODES.forEach(ep => {
+    const div = document.createElement('div');
+    div.className = 'ep-card' +
+      (ep.num === currentEp ? ' active' : '') +
+      (ep.locked ? ' locked' : '');
+    div.innerHTML = `<div class="ep-num">${ep.num}</div><div class="ep-label">${ep.locked?'Скоро':'Серия'}</div>`;
+    if (!ep.locked) div.onclick = () => loadEpisode(ep.num);
+    grid.appendChild(div);
+  });
+}
+
+function loadEpisode(num) {
+  const ep = EPISODES.find(e => e.num === num);
+  if (!ep || ep.locked) return;
+  stopSim();
+  currentEp = num;
+
+  document.getElementById('topbarEp').textContent = ep.title;
+
+  const frame  = document.getElementById('driveFrame');
+  const bg     = document.getElementById('videoBg');
+  const icon   = document.getElementById('videoIcon');
+
+  if (ep.src) {
+    frame.src = ep.src;
+    frame.style.display = 'block';
+    bg.style.display    = 'none';
+  } else {
+    frame.src           = '';
+    frame.style.display = 'none';
+    bg.style.display    = 'flex';
+    icon.textContent    = '💪✨';
+  }
+
+  const next = EPISODES.find(e => e.num === num+1 && !e.locked);
+  const btn  = document.getElementById('nextEpBtnEl');
+  if (next) { btn.disabled=false; btn.textContent=`▶ Следующий эпизод (${next.num})`; }
+  else       { btn.disabled=true;  btn.textContent='✓ Это последний доступный эпизод'; }
+
+  buildEpGrid();
+}
+
+/* заглушки — плеер Google Drive управляет воспроизведением сам */
+function togglePlay() {}
+function toggleMute() {}
+function seekVideo()  {}
+function startSim()   {}
+function stopSim()    { clearInterval(simTimer); simTimer=null; }
+
+function prevEp() {
+  const prev = EPISODES.slice().reverse().find(e=>e.num<currentEp && !e.locked);
+  if (prev) loadEpisode(prev.num);
+}
+function nextEpBtn() {
+  const next = EPISODES.find(e=>e.num>currentEp && !e.locked);
+  if (next) loadEpisode(next.num);
+}
+
+/* ── FAV ── */
+function toggleFav(btn) {
+  const active = btn.classList.toggle('active');
+  btn.textContent = active ? '❤️' : '🤍';
+}
+function toggleHeroFav() {
+  favActive = !favActive;
+  document.getElementById('heroFavBtn').textContent = favActive ? '❤️ Убрать' : '🤍 В избранное';
+}
+
+/* ── HOME CHIPS ── */
+document.querySelectorAll('.ep-chip').forEach(chip=>{
+  chip.addEventListener('click',e=>{
+    e.stopPropagation();
+    document.querySelectorAll('.ep-chip').forEach(c=>c.classList.remove('active'));
+    chip.classList.add('active');
+  });
+});
+document.querySelectorAll('.cat-chip').forEach(chip=>{
+  chip.addEventListener('click',()=>{
+    document.querySelectorAll('.cat-chip').forEach(c=>c.classList.remove('active'));
+    chip.classList.add('active');
+  });
+});
+
+/* Init */
+buildEpGrid();
+</script>
+</body>
+</html>
